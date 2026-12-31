@@ -71,7 +71,8 @@
 <script>
 const $=id=>document.getElementById(id);
 let fotoArquivo=null;
-const brl=v=>{const n=parseFloat(String(v).replace(/\./g,"").replace(",","."));return isNaN(n)?"":n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
+const brl=v=>{const n=typeof v==="number"?v:parseFloat(String(v).replace(/\./g,"").replace(",","."));return isNaN(n)?"":n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
+const CUPONS_SHOPEE="https://s.shopee.com.br/2qXJkYN9qY";
 function loja(url){try{const h=new URL(url).hostname;if(/shopee|shp\.ee/.test(h))return"Shopee";if(/mercadolivre|meli\.la/.test(h))return"Mercado Livre";if(/magalu|magazinevoce/.test(h))return"Magalu";if(/amazon|amzn/.test(h))return"Amazon";if(/aliexpress/.test(h))return"AliExpress";if(/shein/.test(h))return"Shein";return""}catch(e){return""}}
 function texto(){
   const t=$("titulo").value.trim(),p=brl($("preco").value),pa=brl($("precoAntigo").value),c=$("cupom").value.trim(),cl=$("cupomLink").value.trim(),l=$("link").value.trim(),lj=loja(l);
@@ -140,7 +141,7 @@ function mostrarShopee(q){
     b.onclick=()=>{$("link").value=o.affiliate_url||"";$("titulo").value=o.titulo||"";
       $("preco").value=String(o.preco_atual||"").replace(".",",");
       $("precoAntigo").value=o.preco_original?String(o.preco_original).replace(".",","):"";
-      $("foto").value=o.imagem_url||"";fotoArquivo=null;$("aviso").textContent="Oferta da Shopee carregada com seu link. Confira e compartilhe.";
+      $("foto").value=o.imagem_url||"";$("cupomLink").value=CUPONS_SHOPEE;fotoArquivo=null;$("aviso").textContent="Oferta da Shopee carregada com seu link. Confira e compartilhe.";
       atualizar();scrollTo({top:0,behavior:"smooth"})};
     box.append(b)});
 }
