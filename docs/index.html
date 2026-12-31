@@ -64,6 +64,7 @@
   <div class="hist"><h2>🛒 Ofertas da Shopee de hoje</h2>
   <p class="sub">Toque numa oferta que ela já entra pronta, com seu link de afiliado.</p>
   <input id="buscaShopee" type="search" placeholder="Buscar nas ofertas da Shopee...">
+  <button id="outrasOfertas" type="button">🔀 Ver outras ofertas</button>
   <div id="ofertasShopee"></div></div>
 
   <div class="hist"><h2>Postagens recentes neste aparelho</h2><div id="historico"></div></div>
@@ -116,7 +117,8 @@ $("buscar").onclick=buscar;
 let buscaTimer=null;
 $("link").addEventListener("input",()=>{clearTimeout(buscaTimer);
   const l=$("link").value.trim();
-  if(/^https?:\/\//.test(l))buscaTimer=setTimeout(buscar,700)});
+  if(/^https?:\/\//.test(l))buscaTimer=setTimeout(buscar,1200)});
+$("link").addEventListener("paste",()=>setTimeout(buscar,300));
 
 async function fotoBlob(){
   if(fotoArquivo)return fotoArquivo;
@@ -143,9 +145,19 @@ async function carregarShopee(){
     ofertasShopee=(await r.json()).produtos||[];mostrarShopee("");
   }catch(e){$("ofertasShopee").innerHTML="<p class='sub'>Não consegui carregar as ofertas da Shopee agora.</p>"}
 }
+let rodadaShopee=0;
 function mostrarShopee(q){
   const box=$("ofertasShopee");box.innerHTML="";
-  ofertasShopee.filter(o=>!q||(o.titulo+" "+(o.categoria_nome||"")).toLowerCase().includes(q.toLowerCase())).slice(0,30).forEach(o=>{
+  let lista=ofertasShopee.filter(o=>!q||(o.titulo+" "+(o.categoria_nome||"")).toLowerCase().includes(q.toLowerCase()));
+  if(!q){ /* mistura as categorias e alterna a cada rodada */
+    const porCat={};lista.forEach(o=>{(porCat[o.categoria_nome||"Outros"]=porCat[o.categoria_nome||"Outros"]||[]).push(o)});
+    const cats=Object.values(porCat);lista=[];
+    for(let i=rodadaShopee;lista.length<30;i++){let achou=false;
+      cats.forEach(c=>{const o=c[i%c.length];if(o&&!lista.includes(o)){lista.push(o);achou=true}});
+      if(!achou)break}
+    lista=lista.slice(0,30);
+  } else lista=lista.slice(0,30);
+  lista.forEach(o=>{
     const b=document.createElement("button");b.className="oferta";
     b.innerHTML="<img src='"+o.imagem_url+"' alt=''><span>"+o.titulo+"<br><b>"+brl(o.preco_atual)+"</b></span>";
     b.onclick=()=>{$("link").value=o.affiliate_url||"";$("titulo").value=o.titulo||"";
@@ -156,6 +168,8 @@ function mostrarShopee(q){
     box.append(b)});
 }
 $("buscaShopee").addEventListener("input",e=>mostrarShopee(e.target.value));
+$("outrasOfertas").onclick=()=>{rodadaShopee+=3;mostrarShopee($("buscaShopee").value)};
+setInterval(()=>{rodadaShopee+=3;if(!$("buscaShopee").value)mostrarShopee("")},20*60*1000);
 carregarShopee();
 
 $("compartilhar").onclick=async()=>{
