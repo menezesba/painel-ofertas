@@ -32,7 +32,7 @@
   <p class="sub">Cole seu link de afiliado, confira a postagem e compartilhe no WhatsApp com foto grande e legenda.</p>
 
   <label>Link de afiliado (Shopee, Mercado Livre, Magalu, Amazon...)</label>
-  <input id="link" type="url" inputmode="url" placeholder="Cole o link aqui">
+  <input id="link" type="text" inputmode="url" placeholder="Cole o link aqui">
   <button class="buscar" id="buscar">Buscar título, preço e foto</button>
   <div id="aviso"></div>
 
@@ -126,7 +126,7 @@ $("buscar").onclick=buscar;
 let buscaTimer=null;
 $("link").addEventListener("input",()=>{clearTimeout(buscaTimer);
   const l=$("link").value.trim();
-  if(/^https?:\/\//.test(l))buscaTimer=setTimeout(buscar,1200)});
+  if(/https?:\/\//.test(l))buscaTimer=setTimeout(buscar,1200)});
 $("link").addEventListener("paste",()=>setTimeout(buscar,300));
 
 async function fotoBlob(){
