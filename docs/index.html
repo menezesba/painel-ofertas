@@ -100,16 +100,22 @@ async function buscar(){
   $("aviso").textContent="Buscando...";
   try{
     let d={};
-    for(let i=0;i<3&&!d.title;i++){
-      const r=await fetch("https://api.microlink.io/?url="+encodeURIComponent(l));
-      d=(await r.json()).data||{};
-      if(!d.title)await new Promise(res=>setTimeout(res,1500));
+    try{const r=await fetch("https://api.microlink.io/?url="+encodeURIComponent(l));
+      d=(await r.json()).data||{};}catch(e){}
+    if(!d.title){ /* segunda fonte, quando a primeira limita */
+      try{const r2=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(l));
+        const h=await r2.text();
+        const mt=h.match(/property="og:title" content="([^"]+)"/);
+        const mi=h.match(/property="og:image" content="([^"]+)"/);
+        if(mt)d={title:mt[1],image:mi?{url:mi[1]}:null};
+      }catch(e){}
     }
     let t=(d.title||"").replace(/\s*-\s*R\$.*$/,"").trim();
     if(t&&!/^https?:|^\d+\?/.test(t))$("titulo").value=t;
     const m=(d.title||"").match(/R\$\s*([\d.]+,\d{2})/);if(m)$("preco").value=m[1];
     if(d.image&&d.image.url)$("foto").value=d.image.url.replace(/-P\.(webp|jpg)$/,"-O.$1");
-    $("aviso").textContent=$("titulo").value?"Confira título, preço e foto abaixo.":"Não consegui puxar os dados dessa loja. Complete título, preço e foto na mão.";
+    if(!$("titulo").value&&/shopee/i.test(l))$("cupomLink").value=CUPONS_SHOPEE;
+    $("aviso").textContent=$("titulo").value?"Confira título, preço e foto abaixo.":"A loja não liberou os dados, mas sua postagem já está montada com seu link. Complete título, preço e foto nos campos acima.";
   }catch(e){$("aviso").textContent="Não consegui buscar agora. Complete título, preço e foto na mão."}
   atualizar();
 }
