@@ -95,14 +95,17 @@ function atualizar(){
 $("arquivo").addEventListener("change",e=>{fotoArquivo=e.target.files[0]||null;atualizar()});
 
 async function buscar(){
-  const l=$("link").value.trim();if(!l){$("aviso").textContent="Cole o link primeiro.";return}
+  let l=$("link").value.trim();
+  const achou=l.match(/https?:\/\/[^\s]+/);
+  if(achou){l=achou[0].replace(/[),.]+$/,"");$("link").value=l}
+  if(!l){$("aviso").textContent="Cole o link primeiro.";return}
   $("titulo").value="";$("preco").value="";$("precoAntigo").value="";$("foto").value="";fotoArquivo=null;atualizar();
   $("aviso").textContent="Buscando...";
   try{
     let d={};
     try{const r=await fetch("https://api.microlink.io/?url="+encodeURIComponent(l));
       d=(await r.json()).data||{};}catch(e){}
-    if(!d.title){ /* segunda fonte, quando a primeira limita */
+    for(let i=0;i<2&&!d.title;i++){ /* segunda fonte, com nova tentativa */
       try{const r2=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(l));
         const h=await r2.text();
         const mt=h.match(/property="og:title" content="([^"]+)"/);
