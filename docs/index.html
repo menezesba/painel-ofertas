@@ -93,8 +93,9 @@ function atualizar(){
 ["link","titulo","preco","precoAntigo","cupom","cupomLink","foto"].forEach(id=>$(id).addEventListener("input",atualizar));
 $("arquivo").addEventListener("change",e=>{fotoArquivo=e.target.files[0]||null;atualizar()});
 
-$("buscar").onclick=async()=>{
+async function buscar(){
   const l=$("link").value.trim();if(!l){$("aviso").textContent="Cole o link primeiro.";return}
+  $("titulo").value="";$("preco").value="";$("precoAntigo").value="";$("foto").value="";fotoArquivo=null;atualizar();
   $("aviso").textContent="Buscando...";
   try{
     const r=await fetch("https://api.microlink.io/?url="+encodeURIComponent(l));
@@ -106,7 +107,12 @@ $("buscar").onclick=async()=>{
     $("aviso").textContent=$("titulo").value?"Confira título, preço e foto abaixo.":"Não consegui puxar os dados dessa loja. Complete título, preço e foto na mão.";
   }catch(e){$("aviso").textContent="Não consegui buscar agora. Complete título, preço e foto na mão."}
   atualizar();
-};
+}
+$("buscar").onclick=buscar;
+let buscaTimer=null;
+$("link").addEventListener("input",()=>{clearTimeout(buscaTimer);
+  const l=$("link").value.trim();
+  if(/^https?:\/\//.test(l))buscaTimer=setTimeout(buscar,700)});
 
 async function fotoBlob(){
   if(fotoArquivo)return fotoArquivo;
