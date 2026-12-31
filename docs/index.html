@@ -20,6 +20,9 @@
   .card .txt{padding:14px;white-space:pre-wrap;font-size:15px;line-height:1.45}
   .card a{color:#53bdeb;word-break:break-all}
   #aviso{color:#ffd279;font-size:14px;min-height:20px;margin-top:10px}
+  .oferta{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#1f2c34;color:#e9edef;border:1px solid #2a3942;padding:8px}
+  .oferta img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+  .oferta b{color:#25d366}
   .hist{margin-top:26px} .hist h2{font-size:16px} .hist button{text-align:left;font-weight:400;font-size:14px}
 </style>
 </head>
@@ -57,6 +60,11 @@
   <button class="sec" id="copiar">Copiar postagem</button>
   <button class="sec" id="baixar">Baixar foto</button>
   <button class="sec" id="abrir">Abrir link de afiliado</button>
+
+  <div class="hist"><h2>🛒 Ofertas da Shopee de hoje</h2>
+  <p class="sub">Toque numa oferta que ela já entra pronta, com seu link de afiliado.</p>
+  <input id="buscaShopee" type="search" placeholder="Buscar nas ofertas da Shopee...">
+  <div id="ofertasShopee"></div></div>
 
   <div class="hist"><h2>Postagens recentes neste aparelho</h2><div id="historico"></div></div>
 </main>
@@ -116,6 +124,28 @@ function mostrarHistorico(){
     box.append(b)});
 }
 mostrarHistorico();
+
+/* Ofertas da Shopee vêm da vitrine do Quartil (já com o link de afiliado dele). */
+let ofertasShopee=[];
+async function carregarShopee(){
+  try{const r=await fetch("https://menezesba.github.io/Quartil/data/produtos.json");
+    ofertasShopee=(await r.json()).produtos||[];mostrarShopee("");
+  }catch(e){$("ofertasShopee").innerHTML="<p class='sub'>Não consegui carregar as ofertas da Shopee agora.</p>"}
+}
+function mostrarShopee(q){
+  const box=$("ofertasShopee");box.innerHTML="";
+  ofertasShopee.filter(o=>!q||(o.titulo+" "+(o.categoria_nome||"")).toLowerCase().includes(q.toLowerCase())).slice(0,30).forEach(o=>{
+    const b=document.createElement("button");b.className="oferta";
+    b.innerHTML="<img src='"+o.imagem_url+"' alt=''><span>"+o.titulo+"<br><b>"+brl(o.preco_atual)+"</b></span>";
+    b.onclick=()=>{$("link").value=o.affiliate_url||"";$("titulo").value=o.titulo||"";
+      $("preco").value=String(o.preco_atual||"").replace(".",",");
+      $("precoAntigo").value=o.preco_original?String(o.preco_original).replace(".",","):"";
+      $("foto").value=o.imagem_url||"";fotoArquivo=null;$("aviso").textContent="Oferta da Shopee carregada com seu link. Confira e compartilhe.";
+      atualizar();scrollTo({top:0,behavior:"smooth"})};
+    box.append(b)});
+}
+$("buscaShopee").addEventListener("input",e=>mostrarShopee(e.target.value));
+carregarShopee();
 
 $("compartilhar").onclick=async()=>{
   if(!$("link").value.trim()){$("aviso").textContent="Cole o link de afiliado primeiro.";return}
