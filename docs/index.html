@@ -40,7 +40,9 @@
     <div><label>Preço atual</label><input id="preco" type="text" inputmode="decimal" placeholder="44,90"></div>
   </div>
   <label>Cupom (opcional)</label>
-  <input id="cupom" type="text" placeholder="Ex.: CUPOM10 ou link dos cupons">
+  <input id="cupom" type="text" placeholder="Ex.: CUPOM10">
+  <label>Link do cupom (opcional)</label>
+  <input id="cupomLink" type="url" inputmode="url" placeholder="Cole aqui o link da página de cupons">
   <label>Foto do produto (link da imagem, opcional)</label>
   <input id="foto" type="url" inputmode="url" placeholder="https://...">
   <label>Ou escolha uma foto do celular</label>
@@ -64,10 +66,11 @@ let fotoArquivo=null;
 const brl=v=>{const n=parseFloat(String(v).replace(/\./g,"").replace(",","."));return isNaN(n)?"":n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
 function loja(url){try{const h=new URL(url).hostname;if(/shopee|shp\.ee/.test(h))return"Shopee";if(/mercadolivre|meli\.la/.test(h))return"Mercado Livre";if(/magalu|magazinevoce/.test(h))return"Magalu";if(/amazon|amzn/.test(h))return"Amazon";if(/aliexpress/.test(h))return"AliExpress";if(/shein/.test(h))return"Shein";return""}catch(e){return""}}
 function texto(){
-  const t=$("titulo").value.trim(),p=brl($("preco").value),pa=brl($("precoAntigo").value),c=$("cupom").value.trim(),l=$("link").value.trim(),lj=loja(l);
+  const t=$("titulo").value.trim(),p=brl($("preco").value),pa=brl($("precoAntigo").value),c=$("cupom").value.trim(),cl=$("cupomLink").value.trim(),l=$("link").value.trim(),lj=loja(l);
   let s="🔥 "+t+"\n\n";
   if(pa&&p)s+="💸 De "+pa+" por *"+p+"*\n";else if(p)s+="⚡ Por apenas: *"+p+"*\n";
   if(c)s+="🎟️ Cupom: "+c+"\n";
+  if(cl)s+="🎟️ Pegue seu cupom aqui: "+cl+"\n";
   s+="\n🔗 Compre aqui"+(lj?" na "+lj:"")+":\n"+l+"\n\nPreço e estoque podem mudar a qualquer momento.";
   return s;
 }
@@ -78,7 +81,7 @@ function atualizar(){
   $("previaFoto").src=f||"";$("previaFoto").style.display=f?"block":"none";
   $("previaTexto").textContent=texto();
 }
-["link","titulo","preco","precoAntigo","cupom","foto"].forEach(id=>$(id).addEventListener("input",atualizar));
+["link","titulo","preco","precoAntigo","cupom","cupomLink","foto"].forEach(id=>$(id).addEventListener("input",atualizar));
 $("arquivo").addEventListener("change",e=>{fotoArquivo=e.target.files[0]||null;atualizar()});
 
 $("buscar").onclick=async()=>{
@@ -103,13 +106,13 @@ async function fotoBlob(){
 }
 function salvarHistorico(){
   try{const h=JSON.parse(localStorage.getItem("ofertas")||"[]");
-  h.unshift({titulo:$("titulo").value,preco:$("preco").value,precoAntigo:$("precoAntigo").value,cupom:$("cupom").value,link:$("link").value,foto:$("foto").value});
+  h.unshift({titulo:$("titulo").value,preco:$("preco").value,precoAntigo:$("precoAntigo").value,cupom:$("cupom").value,cupomLink:$("cupomLink").value,link:$("link").value,foto:$("foto").value});
   localStorage.setItem("ofertas",JSON.stringify(h.slice(0,20)));mostrarHistorico()}catch(e){}
 }
 function mostrarHistorico(){
   const h=JSON.parse(localStorage.getItem("ofertas")||"[]");const box=$("historico");box.innerHTML="";
   h.forEach(o=>{const b=document.createElement("button");b.className="sec";b.textContent=o.titulo||o.link;
-    b.onclick=()=>{$("titulo").value=o.titulo||"";$("preco").value=o.preco||"";$("precoAntigo").value=o.precoAntigo||"";$("cupom").value=o.cupom||"";$("link").value=o.link||"";$("foto").value=o.foto||"";fotoArquivo=null;atualizar();scrollTo({top:0,behavior:"smooth"})};
+    b.onclick=()=>{$("titulo").value=o.titulo||"";$("preco").value=o.preco||"";$("precoAntigo").value=o.precoAntigo||"";$("cupom").value=o.cupom||"";$("cupomLink").value=o.cupomLink||"";$("link").value=o.link||"";$("foto").value=o.foto||"";fotoArquivo=null;atualizar();scrollTo({top:0,behavior:"smooth"})};
     box.append(b)});
 }
 mostrarHistorico();
