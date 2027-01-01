@@ -31,7 +31,7 @@
   <h1>🛍️ Painel de Ofertas do Moisés</h1>
   <p class="sub">Cole seu link de afiliado, confira a postagem e compartilhe no WhatsApp com foto grande e legenda.</p>
 
-  <label>Link de afiliado (Shopee, Mercado Livre, Magalu, Amazon...)</label>
+  <label>Link de afiliado (Shopee, Mercado Livre, Shein, Magalu, Amazon...)</label>
   <input id="link" type="text" inputmode="url" placeholder="Cole o link aqui">
   <button class="buscar" id="buscar">Buscar título, preço e foto</button>
   <div id="aviso"></div>
@@ -119,6 +119,7 @@ async function buscar(){
     if(d.image&&d.image.url)$("foto").value=d.image.url.replace(/-P\.(webp|jpg)$/,"-O.$1");
     if(!$("titulo").value&&/shopee/i.test(l))$("cupomLink").value=CUPONS_SHOPEE;
     $("aviso").textContent=$("titulo").value?"Confira título, preço e foto abaixo.":"A loja não liberou os dados, mas sua postagem já está montada com seu link. Complete título, preço e foto nos campos acima.";
+    if(/shein/i.test(l)&&!/onelink|share|affiliate/i.test(l))$("aviso").textContent+=" Se esse link ainda não é o seu de afiliado, converta em m.shein.com/br/affiliate (Converter Link) e cole o link convertido aqui.";
   }catch(e){$("aviso").textContent="Não consegui buscar agora. Complete título, preço e foto na mão."}
   atualizar();
 }
