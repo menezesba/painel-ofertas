@@ -103,10 +103,11 @@ async function buscar(){
   $("aviso").textContent="Buscando...";
   try{
     let d={};
-    try{const r=await fetch("https://api.microlink.io/?url="+encodeURIComponent(l));
+    const comTempo=(u,ms)=>fetch(u,{signal:AbortSignal.timeout(ms)});
+    try{const r=await comTempo("https://api.microlink.io/?url="+encodeURIComponent(l),8000);
       d=(await r.json()).data||{};}catch(e){}
     for(let i=0;i<2&&!d.title;i++){ /* segunda fonte, com nova tentativa */
-      try{const r2=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(l));
+      try{const r2=await comTempo("https://api.allorigins.win/raw?url="+encodeURIComponent(l),8000);
         const h=await r2.text();
         const mt=h.match(/property="og:title" content="([^"]+)"/);
         const mi=h.match(/property="og:image" content="([^"]+)"/);
