@@ -99,15 +99,17 @@ async function buscar(){
   const achou=l.match(/https?:\/\/[^\s]+/);
   if(achou){l=achou[0].replace(/[),.]+$/,"");$("link").value=l}
   if(!l){$("aviso").textContent="Cole o link primeiro.";return}
-  $("titulo").value="";$("preco").value="";$("precoAntigo").value="";$("foto").value="";fotoArquivo=null;atualizar();
+  $("titulo").value="";$("preco").value="";$("precoAntigo").value="";$("foto").value="";$("cupom").value="";$("cupomLink").value=/shopee/i.test(l)?CUPONS_SHOPEE:"";fotoArquivo=null;atualizar();
   $("aviso").textContent="Buscando...";
   try{
     let d={};
     const comTempo=(u,ms)=>fetch(u,{signal:AbortSignal.timeout(ms)});
-    try{const r=await comTempo("https://api.microlink.io/?url="+encodeURIComponent(l),8000);
-      d=(await r.json()).data||{};}catch(e){}
+    for(let i=0;i<2&&!d.title;i++){
+      try{const r=await comTempo("https://api.microlink.io/?url="+encodeURIComponent(l),20000);
+        d=(await r.json()).data||{};}catch(e){}
+    }
     for(let i=0;i<2&&!d.title;i++){ /* segunda fonte, com nova tentativa */
-      try{const r2=await comTempo("https://api.allorigins.win/raw?url="+encodeURIComponent(l),8000);
+      try{const r2=await comTempo("https://api.allorigins.win/raw?url="+encodeURIComponent(l),20000);
         const h=await r2.text();
         const mt=h.match(/property="og:title" content="([^"]+)"/);
         const mi=h.match(/property="og:image" content="([^"]+)"/);
