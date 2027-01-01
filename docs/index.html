@@ -67,6 +67,10 @@
   <button id="outrasOfertas" type="button">🔀 Ver outras ofertas</button>
   <div id="ofertasShopee"></div></div>
 
+  <div class="hist"><h2>🛒 Ofertas do Mercado Livre</h2>
+  <p class="sub">Toque numa oferta que ela entra pronta, com seu link de afiliado.</p>
+  <div id="ofertasML"></div></div>
+
   <div class="hist"><h2>Postagens recentes neste aparelho</h2><div id="historico"></div></div>
 </main>
 <script>
@@ -184,6 +188,16 @@ $("buscaShopee").addEventListener("input",e=>mostrarShopee(e.target.value));
 $("outrasOfertas").onclick=()=>{rodadaShopee+=3;mostrarShopee($("buscaShopee").value)};
 setInterval(()=>{rodadaShopee+=3;if(!$("buscaShopee").value)mostrarShopee("")},20*60*1000);
 carregarShopee();
+async function carregarML(){
+  try{const r=await fetch("ml.json");const lista=await r.json();
+    const box=$("ofertasML");
+    lista.forEach(o=>{const b=document.createElement("button");b.className="oferta";
+      b.innerHTML="<img src='"+o.foto+"' alt=''><span>"+o.titulo+"<br><b>"+brl(o.preco)+"</b></span>";
+      b.onclick=()=>{$("link").value=o.link;$("titulo").value=o.titulo;$("preco").value=o.preco;$("precoAntigo").value="";$("foto").value=o.foto;$("cupom").value="";$("cupomLink").value="";fotoArquivo=null;$("aviso").textContent="Oferta do Mercado Livre carregada com seu link. Confira e compartilhe.";atualizar();scrollTo({top:0,behavior:"smooth"})};
+      box.append(b)});
+  }catch(e){}
+}
+carregarML();
 
 $("compartilhar").onclick=async()=>{
   if(!$("link").value.trim()){$("aviso").textContent="Cole o link de afiliado primeiro.";return}
